@@ -68,7 +68,7 @@ IDs and timestamps are server-controlled and never accepted from the client.
 * Skill search is case-insensitive. Empty search results return 204.
 
 ## Checks performed
-Run with `postman/DevConnect-Lab01.postman_collection.json` (requests are numbered, run in order). Tick each after you have run it:
+Run with `postman/DevConnect-Lab01.postman_collection.json` (requests are numbered, run in order), or the equivalent script `./run-checks.sh` (output saved in `check-results.txt`). Tick each after you have run it:
 
 - [x] Developer: create (201), list, get by id, unknown id (404)
 - [x] Developer: PUT full update; PATCH one field and confirm the others are unchanged; PATCH `skillIds` to `[]` and back
