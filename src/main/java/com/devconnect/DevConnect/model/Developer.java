@@ -1,41 +1,121 @@
 package com.devconnect.DevConnect.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import jakarta.persistence.*;
+
+import java.io.Serializable;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+
+/**
+ * Developer is a JPA entity mapped to the "developers" table.
+ * Hibernate will create/manage this table based on our annotations.
+ */
+@Entity
+@Table(name = "developers")
+//@IdClass(DeveloperId.class)
 public class Developer {
-    private Long id;
+
+//    @EmbeddedId
+//    private DeveloperId developerId;
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "developer_id")
+    private Long developerId;
+
+    @Column(name = "name",
+            nullable = false)
     private String name;
+
+    @Column(name = "email",
+            nullable = false,
+            unique = true)
     private String email;
+
+    @Column(name = "phone_number",
+            nullable = false,
+            unique = true)
+    private String phoneNumber;
+
+    @Column(name = "bio",
+            nullable = false)
     private String bio;
+
     private String city;
-    private List<String> skills;
+
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
+            name = "developer_skills", //Join Table Name
+            joinColumns = @JoinColumn(name = "developer_id"), //FK pointing to this(Developer) entity
+            inverseJoinColumns = @JoinColumn(name = "skill_id")
+     )
+    private List<Skill> skills;
+
+    @Column(name = "linkedin_url",
+            unique = true)
     private String linkedInURL;
+
+    @Column(name = "github_url",
+            unique = true)
     private String githubInURL;
     private Double yearsOfExperience;
+
+    @Column(name = "created_at")
     private LocalDateTime createdAt;
 
+    @Column(name = "updated_at")
+    private LocalDateTime updatedAt;
 
-    public Developer() {
-        createdAt = LocalDateTime.now();
+    // One to Many with projects
+    @OneToMany(mappedBy = "owner", cascade = CascadeType.ALL)
+    @JsonIgnore
+    private List<Project> ownedProjects = new ArrayList<>();
+
+    @OneToMany(mappedBy = "developer", cascade = CascadeType.ALL)
+    private List<ProjectMember> enrolledProjects = new ArrayList<>();
+
+    @PrePersist
+    protected void onCreate() {
+        this.createdAt = LocalDateTime.now();
+        this.updatedAt = LocalDateTime.now();
     }
 
-    public Developer(Long id, String name, String email) {
-        this.id = id;
+    @PreUpdate
+    protected void onUpdate() {
+        this.updatedAt = LocalDateTime.now();
+    }
+
+
+    public Developer() { // Required by JPA — must have no-arg constructor
+    }
+
+    public Developer(Long developerId, String name, String email) {
+        this.developerId = developerId;
         this.name = name;
         this.email = email;
         this.skills = new ArrayList<>();
         createdAt = LocalDateTime.now();
     }
 
-    // ─── Getters and Setters ─────────────────────────────────────
-    public Long getId() {
-        return id;
+    public Developer(Long developerId, String name, String email, String phoneNumber) {
+        this.developerId = developerId;
+        this.name = name;
+        this.email = email;
+        this.skills = new ArrayList<>();
+        this.phoneNumber = phoneNumber;
+        createdAt = LocalDateTime.now();
     }
 
-    public void setId(Long id) {
-        this.id = id;
+    // ─── Getters and Setters ─────────────────────────────────────
+    public Long getDeveloperId() {
+        return developerId;
+    }
+
+    public void setDeveloperId(Long developerId) {
+        this.developerId = developerId;
     }
 
     public String getName() {
@@ -46,9 +126,9 @@ public class Developer {
         this.name = name;
     }
 
-//    public String getEmail() {
-//        return email;
-//    }
+    public String getEmail() {
+        return this.email;
+    }
 
     public void setEmail(String email) {
         this.email = email;
@@ -62,30 +142,30 @@ public class Developer {
         this.bio = bio;
     }
 
-    public List<String> getSkills() {
+    public List<Skill> getSkills() {
         return skills;
     }
 
-    // Is this method safe?
-    public void setSkills(List<String> skills) {
-        if (skills == null) {
-            this.skills = skills;
-        }
+    // Replaces the skill list (the old version appended, which made PUT/PATCH accumulate skills)
+    public void setSkills(List<Skill> skills) {
+        this.skills = (skills == null) ? new ArrayList<>() : new ArrayList<>(skills);
     }
 
-    public void addSkill(String skill) {
+    public void addSkill(Skill skill) {
         if (skills == null) {
             skills = new ArrayList<>();
         }
         this.skills.add(skill);
     }
 
-    public void addSkills(List<String> skills) {
-        if (skills == null) {
-            this.skills = skills;
-        } else {
-            this.skills.addAll(skills);
+    public void addSkills(List<Skill> newSkills) {
+        if (newSkills == null) {
+            return;
         }
+        if (this.skills == null) {
+            this.skills = new ArrayList<>();
+        }
+        this.skills.addAll(newSkills);
     }
 
     public String getLinkedInURL() {
@@ -122,5 +202,37 @@ public class Developer {
 
     public void setCity(String city) {
         this.city = city;
+    }
+
+    public String getPhoneNumber() {
+        return phoneNumber;
+    }
+
+    public void setPhoneNumber(String phoneNumber) {
+        this.phoneNumber = phoneNumber;
+    }
+
+    public LocalDateTime getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public void setUpdatedAt(LocalDateTime updatedAt) {
+        this.updatedAt = updatedAt;
+    }
+
+    public List<Project> getOwnedProjects() {
+        return ownedProjects;
+    }
+
+    public void setOwnedProjects(List<Project> ownedProjects) {
+        this.ownedProjects = ownedProjects;
+    }
+
+    public List<ProjectMember> getEnrolledProjects() {
+        return enrolledProjects;
+    }
+
+    public void setEnrolledProjects(List<ProjectMember> enrolledProjects) {
+        this.enrolledProjects = enrolledProjects;
     }
 }
